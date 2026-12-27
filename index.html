@@ -167,7 +167,7 @@ footer { color: var(--muted); font-size: 13px; padding: 0 0 40px; max-width: 80c
     </section>
     <section class="card">
       <h2>Are other weekends cheaper?</h2>
-      <p class="dim">Friday to Sunday, 2 adults, places within 15 miles of Leavenworth. The like-for-like columns compare only places priced on both weekends.</p>
+      <p class="dim">Friday to Sunday, 2 adults, places within 15 miles of Leavenworth. The last column compares only places priced on both weekends: that weekend's median, then the Presidents' Day median.</p>
       <div id="weekends"></div>
     </section>
   </div>
@@ -290,8 +290,9 @@ footer { color: var(--muted); font-size: 13px; padding: 0 0 40px; max-width: 80c
   if (early) $("discnote").textContent = early + " of these places were showing an early booking discount for this weekend when the prices were collected. Search for \u201cearly booking\u201d to see them.";
 
   if (W.length > 1) {
-    var pd = W[0];
-    $("weekends").innerHTML = '<table class="wk"><thead><tr><th>Weekend</th><th class="n">Places found</th><th class="n">Median a night</th><th class="n">Like for like</th></tr></thead><tbody>' +
+    var cuts = W.slice(1).filter(function (w) { return w.matched; }).map(function (w) { return 1 - w.matchedThis / w.matchedPD; });
+    var avg = Math.round(100 * cuts.reduce(function (a, b) { return a + b; }, 0) / cuts.length);
+    $("weekends").innerHTML = "<p>" + (avg > 0 ? "Yes. The same places cost about " + avg + "% less a night on the nearby weekends." : "Not noticeably in these results.") + "</p>" + '<table class="wk"><thead><tr><th>Weekend</th><th class="n">Places found</th><th class="n">Median a night</th><th class="n">Same places, vs Presidents\' Day</th></tr></thead><tbody>' +
       W.map(function (w, i) {
         var like = i === 0 ? "Presidents' Day" :
           (w.matched ? money(w.matchedThis) + " vs " + money(w.matchedPD) + '<div class="dim">' + w.cheaper + " of " + w.matched + " cheaper</div>" : "–");
