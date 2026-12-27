@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Leavenworth rentals, Presidents' Day 2027</title>
+<meta name="description" content="Airbnb rentals in and around Leavenworth, Washington for Presidents' Day weekend 2027, sorted by price, with a search bar and filters.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=IBM+Plex+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout: short header, sticky search and filter bar, one wide sortable table, notes below. */
+:root {
+  --bg: #f3f6f7;
+  --surface: #ffffff;
+  --ink: #17262b;
+  --muted: #5a6b71;
+  --line: #d6dfe2;
+  --accent: #1f6b57;
+  --accent-soft: #e0efe9;
+  --warn: #9a5b00;
+  --warn-soft: #fbefd6;
+  --display: "Bricolage Grotesque", "Avenir Next", "Segoe UI", sans-serif;
+  --body: "IBM Plex Sans", "Segoe UI", system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    color-scheme: dark;
+    --bg: #101a1d;
+    --surface: #17252a;
+    --ink: #e6eef0;
+    --muted: #9bb0b6;
+    --line: #2b3d43;
+    --accent: #6fcfb0;
+    --accent-soft: #1d3a33;
+    --warn: #f0c070;
+    --warn-soft: #3a2f17;
+  }
+}
+* { box-sizing: border-box; }
+html { -webkit-text-size-adjust: 100%; }
+body { margin: 0; background: var(--bg); color: var(--ink); font: 15px/1.5 var(--body); }
+a { color: var(--accent); }
+.wrap { max-width: 1500px; margin: 0 auto; padding: 0 20px; }
+header { padding: 28px 0 12px; }
+h1 { font: 700 clamp(26px, 4vw, 38px)/1.1 var(--display); margin: 0 0 8px; text-wrap: balance; }
+h2 { font: 600 20px/1.2 var(--display); margin: 0 0 8px; }
+.lede { color: var(--muted); max-width: 70ch; margin: 0; }
+.bar { position: sticky; top: 0; z-index: 5; background: var(--bg); padding: 12px 0; border-bottom: 1px solid var(--line); }
+.search { display: flex; gap: 10px; align-items: center; }
+.search input { flex: 1; min-width: 0; font: 500 17px var(--body); padding: 12px 14px; border: 2px solid var(--line); border-radius: 10px; background: var(--surface); color: var(--ink); }
+.search input:focus, select:focus, .num:focus, button:focus-visible, th button:focus-visible { outline: 3px solid var(--accent); outline-offset: 1px; }
+.filters { display: flex; flex-wrap: wrap; gap: 10px 18px; align-items: center; margin-top: 10px; font-size: 14px; }
+.filters label { display: flex; gap: 6px; align-items: center; color: var(--muted); }
+select, .num { font: 14px var(--body); padding: 6px 8px; border: 1px solid var(--line); border-radius: 7px; background: var(--surface); color: var(--ink); }
+.num { width: 76px; }
+button.reset { font: 500 14px var(--body); padding: 6px 12px; border: 1px solid var(--line); border-radius: 7px; background: var(--surface); color: var(--ink); cursor: pointer; }
+.count { margin-left: auto; font-weight: 600; color: var(--ink); font-variant-numeric: tabular-nums; }
+.tablebox { overflow-x: auto; background: var(--surface); border: 1px solid var(--line); border-radius: 12px; margin: 16px 0 28px; }
+table { border-collapse: collapse; width: 100%; min-width: 1120px; font-variant-numeric: tabular-nums; }
+th, td { padding: 9px 12px; text-align: left; vertical-align: top; border-bottom: 1px solid var(--line); }
+th { font-size: 12.5px; font-weight: 600; color: var(--muted); background: var(--surface); white-space: nowrap; }
+th button { all: unset; cursor: pointer; display: inline-flex; gap: 4px; align-items: center; }
+th button:hover { color: var(--ink); }
+th[aria-sort] button { color: var(--accent); }
+th .arrow { font-size: 10px; }
+td.n, th.n { text-align: right; }
+tr:last-child td { border-bottom: 0; }
+tbody tr:hover { background: var(--accent-soft); }
+.name { font-weight: 600; text-decoration: none; }
+.name:hover { text-decoration: underline; }
+.sub { color: var(--muted); font-size: 13px; }
+.pill { display: inline-block; font-size: 11.5px; font-weight: 600; padding: 1px 7px; border-radius: 99px; background: var(--accent-soft); color: var(--accent); margin: 3px 4px 0 0; white-space: nowrap; }
+.pill.warn { background: var(--warn-soft); color: var(--warn); }
+.price { font-weight: 600; font-size: 16px; }
+.over { color: var(--warn); }
+.dim { color: var(--muted); font-size: 13px; }
+td.n .dim, td .mi { white-space: nowrap; }
+td a.p { color: inherit; text-decoration: none; border-bottom: 1px dotted var(--muted); }
+td a.p:hover { color: var(--accent); }
+.empty { padding: 36px 16px; text-align: center; color: var(--muted); }
+.notes { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 16px; margin-bottom: 40px; }
+.card { background: var(--surface); border: 1px solid var(--line); border-radius: 12px; padding: 18px 20px; }
+.card p, .card li { max-width: 68ch; }
+.card ul { padding-left: 18px; margin: 8px 0 0; }
+.card li { margin-bottom: 6px; }
+.wk { width: 100%; min-width: 0; font-size: 14px; margin-top: 8px; }
+.wk th, .wk td { padding: 6px 8px; }
+footer { color: var(--muted); font-size: 13px; padding: 0 0 40px; max-width: 80ch; }
+@media (max-width: 600px) { .count { margin-left: 0; width: 100%; } }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header>
+    <h1>Leavenworth rentals for Presidents' Day weekend 2027</h1>
+    <p class="lede">Airbnb places for two adults, Friday, February 12 to Monday, February 15, 2027, in and around Leavenworth, Washington and other snowy parts of the Cascades. Cheapest first. Each name opens the listing on Airbnb with the dates filled in.</p>
+  </header>
+
+  <div class="bar">
+    <div class="search">
+      <input id="q" type="search" placeholder="Search everything: hot tub, cabin, Plain, king bed, guest favorite…" aria-label="Search all listings" autocomplete="off">
+    </div>
+    <div class="filters">
+      <label>Stay
+        <select id="stay">
+          <option value="best">Cheapest of the three options</option>
+          <option value="p3">3 nights, Fri to Mon</option>
+          <option value="pFS">2 nights, Fri to Sun</option>
+          <option value="pSM">2 nights, Sat to Mon</option>
+        </select>
+      </label>
+      <label>Max per night $ <input id="max" class="num" type="number" min="0" step="10" value="300"></label>
+      <label>Distance from Leavenworth
+        <select id="dist">
+          <option value="">Any</option>
+          <option value="2">Within 2 miles</option>
+          <option value="10">Within 10 miles</option>
+          <option value="25">Within 25 miles</option>
+          <option value="50">Within 50 miles</option>
+        </select>
+      </label>
+      <label>Type <select id="type"><option value="">All types</option></select></label>
+      <label><input id="fc" type="checkbox"> Free cancellation</label>
+      <label><input id="camp" type="checkbox" checked> Hide campsites, tents and RV spots</label>
+      <button class="reset" id="reset" type="button">Reset filters</button>
+      <span class="count" id="count" aria-live="polite"></span>
+    </div>
+  </div>
+
+  <div class="tablebox">
+    <table>
+      <thead>
+        <tr>
+          <th data-k="name"><button type="button">Place</button></th>
+          <th data-k="type"><button type="button">Type</button></th>
+          <th data-k="mi"><button type="button">Area</button></th>
+          <th data-k="rating" class="n"><button type="button">Rating</button></th>
+          <th data-k="price" class="n"><button type="button">Per night</button></th>
+          <th data-k="p3" class="n"><button type="button">Fri to Mon, 3 nights</button></th>
+          <th data-k="pFS" class="n"><button type="button">Fri to Sun, 2 nights</button></th>
+          <th data-k="pSM" class="n"><button type="button">Sat to Mon, 2 nights</button></th>
+          <th data-k="other" class="n"><button type="button">Cheapest other weekend</button></th>
+        </tr>
+      </thead>
+      <tbody id="rows"></tbody>
+    </table>
+    <div class="empty" id="empty" hidden>No places match. Try fewer search words, a higher price or a wider distance.</div>
+  </div>
+
+  <div class="notes">
+    <section class="card">
+      <h2>How to read the prices</h2>
+      <ul>
+        <li>Prices are the totals Airbnb showed in search results for 2 adults on December 27, 2026. Per night is that total divided by the number of nights.</li>
+        <li>Airbnb's search totals normally include cleaning and service fees but not taxes. Check the final amount on the listing before booking.</li>
+        <li>A dash means the place did not appear in the search for that stay. It may need a longer minimum stay, be booked, or cost more than $350 a night, which is where the search stopped.</li>
+        <li>Distance is a straight line from downtown Leavenworth, measured from the approximate map position Airbnb gives. Driving is longer.</li>
+        <li>The snow label is a rule of thumb for the area in mid-February, not a forecast.</li>
+      </ul>
+    </section>
+    <section class="card">
+      <h2>Book now or wait?</h2>
+      <p>Book now, and choose free cancellation. A holiday weekend in ski season fills up, and the places under $300 go first. Last-minute discounts mostly show up on quiet midweek dates.</p>
+      <p>With free cancellation you can still switch if a better price appears. Check again a week or two before the cancellation deadline.</p>
+      <p class="dim" id="discnote"></p>
+    </section>
+    <section class="card">
+      <h2>Are other weekends cheaper?</h2>
+      <p class="dim">Friday to Sunday, 2 adults, places within 15 miles of Leavenworth. The like-for-like columns compare only places priced on both weekends.</p>
+      <div id="weekends"></div>
+    </section>
+  </div>
+
+  <footer>Listings, prices, ratings and availability come from Airbnb and change often. This page is a snapshot and is not affiliated with Airbnb.</footer>
+</div>
+
+<script src="data.js"></script>
+<script>
+(function () {
+  var L = window.LISTINGS || [], W = window.WEEKENDS || [];
+  var DATES = { p3: ["2027-02-12", "2027-02-15"], pFS: ["2027-02-12", "2027-02-14"], pSM: ["2027-02-13", "2027-02-15"] };
+  var OPT = ["p3", "pFS", "pSM"], OPTLABEL = { p3: "Fri to Mon", pFS: "Fri to Sun", pSM: "Sat to Mon" };
+  var SNOW = {
+    "Leavenworth": 2, "Plain": 2, "Lake Wenatchee": 2, "Stevens Pass": 2, "Snoqualmie Pass": 2, "Mazama": 2,
+    "Winthrop": 2, "Blewett Pass": 2, "Mission Ridge": 2, "Roslyn": 2, "Ronald": 2, "Easton": 2,
+    "Peshastin": 1, "Cashmere": 1, "Cle Elum": 1, "Twisp": 1, "Skykomish": 1, "Chelan": 1, "Manson": 1,
+    "Wenatchee": 0, "Entiat": 0, "Index": 0, "Gold Bar": 0, "North Bend": 0, "Ellensburg": 0
+  };
+  var CAMP = { "Campsite": 1, "Camper/RV": 1, "Tent": 1 };
+  var SNOWTXT = ["Snow less likely", "Snow often", "Snow likely"];
+  var $ = function (id) { return document.getElementById(id); };
+  var esc = function (s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return { "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]; }); };
+  var money = function (n) { return "$" + n.toLocaleString("en-US"); };
+  var url = function (r, k) { var d = DATES[k]; return "https://www.airbnb.com/rooms/" + r.id + "?check_in=" + d[0] + "&check_out=" + d[1] + "&adults=2"; };
+  var wkLabel = function (iso) { var d = new Date(iso + "T12:00:00"); return d.toLocaleDateString("en-US", { month: "short", day: "numeric" }); };
+
+  L.forEach(function (r) {
+    r.town = r.area.replace(/^Near /, "");
+    r.snow = SNOW[r.town] == null ? 1 : SNOW[r.town];
+    r.text = [r.name, r.sub, r.type, r.area, r.beds, r.badges.join(" "), r.notes.join(" "), SNOWTXT[r.snow],
+      r.freeCancel ? "free cancellation" : "", r.mi + " miles"].join(" ").toLowerCase();
+  });
+
+  var types = {};
+  L.forEach(function (r) { types[r.type] = (types[r.type] || 0) + 1; });
+  Object.keys(types).sort(function (a, b) { return types[b] - types[a]; }).forEach(function (t) {
+    var o = document.createElement("option"); o.value = t; o.textContent = t + " (" + types[t] + ")"; $("type").appendChild(o);
+  });
+
+  var sortKey = "price", sortDir = 1;
+  function priceOf(r, stay) { return stay === "best" ? r.best : (r[stay] ? r[stay][1] : null); }
+
+  function cell(r, k, max) {
+    var p = r[k];
+    if (!p) return '<td class="n dim">–</td>';
+    return '<td class="n"><a class="p" href="' + url(r, k) + '" target="_blank" rel="noopener">' + money(p[0]) + '</a><div class="dim' + (p[1] > max ? " over" : "") + '">' + money(p[1]) + ' a night</div></td>';
+  }
+
+  function render() {
+    var words = $("q").value.toLowerCase().split(/\s+/).filter(Boolean);
+    var stay = $("stay").value, max = parseFloat($("max").value), dist = parseFloat($("dist").value);
+    var type = $("type").value, fc = $("fc").checked, camp = $("camp").checked;
+    if (isNaN(max)) max = Infinity;
+    var out = L.filter(function (r) {
+      var p = priceOf(r, stay);
+      if (p == null || p > max) return false;
+      if (!isNaN(dist) && r.mi > dist) return false;
+      if (type && r.type !== type) return false;
+      if (fc && !r.freeCancel) return false;
+      if (camp && !type && CAMP[r.type]) return false;
+      for (var i = 0; i < words.length; i++) if (r.text.indexOf(words[i]) < 0) return false;
+      return true;
+    });
+    var val = function (r) {
+      if (sortKey === "price") return priceOf(r, stay);
+      if (sortKey === "p3" || sortKey === "pFS" || sortKey === "pSM") return r[sortKey] ? r[sortKey][0] : null;
+      return r[sortKey];
+    };
+    out.sort(function (a, b) {
+      var x = val(a), y = val(b);
+      if (x == null && y == null) return 0;
+      if (x == null) return 1;
+      if (y == null) return -1;
+      if (typeof x === "string") return sortDir * x.localeCompare(y);
+      return sortDir * (x - y) || a.mi - b.mi;
+    });
+    $("rows").innerHTML = out.map(function (r) {
+      var k = stay === "best" ? OPT[r.bestOpt] : stay, p = priceOf(r, stay);
+      var pills = r.badges.map(function (b) { return '<span class="pill">' + esc(b) + "</span>"; }).join("") +
+        (r.freeCancel ? '<span class="pill">Free cancellation</span>' : "") +
+        r.notes.map(function (n) { return '<span class="pill warn">' + esc(n) + "</span>"; }).join("");
+      return "<tr><td><a class=\"name\" href=\"" + url(r, k) + "\" target=\"_blank\" rel=\"noopener\">" + esc(r.name) + "</a>" +
+        (r.sub ? '<div class="sub">' + esc(r.sub) + "</div>" : "") + "<div>" + pills + "</div></td>" +
+        "<td>" + esc(r.type) + (r.beds ? '<div class="dim">' + esc(r.beds) + "</div>" : "") + "</td>" +
+        "<td>" + esc(r.area) + '<div class="dim mi">' + r.mi + " mi from Leavenworth</div>" +
+        '<span class="pill' + (r.snow === 2 ? "" : " warn") + '">' + SNOWTXT[r.snow] + "</span></td>" +
+        '<td class="n">' + (r.rating ? r.rating.toFixed(2) + '<div class="dim">' + r.reviews.toLocaleString("en-US") + " reviews</div>" : '<span class="dim">New</span>') + "</td>" +
+        '<td class="n"><span class="price">' + money(p) + '</span><div class="dim">' + OPTLABEL[k] + "</div></td>" +
+        cell(r, "p3", max) + cell(r, "pFS", max) + cell(r, "pSM", max) +
+        '<td class="n">' + (r.other ? money(r.other) + ' a night<div class="dim">Fri ' + wkLabel(r.otherWk) + ", 2 nights</div>" : '<span class="dim">–</span>') + "</td></tr>";
+    }).join("");
+    $("empty").hidden = out.length > 0;
+    $("count").textContent = out.length + " of " + L.length + " places";
+    document.querySelectorAll("th[data-k]").forEach(function (th) {
+      var on = th.dataset.k === sortKey, a = th.querySelector(".arrow");
+      if (a) a.remove();
+      if (on) { th.setAttribute("aria-sort", sortDir > 0 ? "ascending" : "descending"); th.querySelector("button").insertAdjacentHTML("beforeend", '<span class="arrow">' + (sortDir > 0 ? "▲" : "▼") + "</span>"); }
+      else th.removeAttribute("aria-sort");
+    });
+  }
+
+  document.querySelectorAll("th[data-k]").forEach(function (th) {
+    th.querySelector("button").addEventListener("click", function () {
+      var k = th.dataset.k;
+      if (k === sortKey) sortDir = -sortDir; else { sortKey = k; sortDir = k === "rating" ? -1 : 1; }
+      render();
+    });
+  });
+  ["q", "stay", "max", "dist", "type", "fc", "camp"].forEach(function (id) { $(id).addEventListener("input", render); });
+  $("reset").addEventListener("click", function () {
+    $("q").value = ""; $("stay").value = "best"; $("max").value = 300; $("dist").value = ""; $("type").value = ""; $("fc").checked = false; $("camp").checked = true;
+    sortKey = "price"; sortDir = 1; render();
+  });
+  document.addEventListener("keydown", function (e) {
+    if (e.key === "/" && document.activeElement !== $("q")) { e.preventDefault(); $("q").focus(); }
+  });
+
+  var early = L.filter(function (r) { return r.notes.indexOf("Early booking discount") >= 0; }).length;
+  if (early) $("discnote").textContent = early + " of these places were showing an early booking discount for this weekend when the prices were collected. Search for \u201cearly booking\u201d to see them.";
+
+  if (W.length > 1) {
+    var pd = W[0];
+    $("weekends").innerHTML = '<table class="wk"><thead><tr><th>Weekend</th><th class="n">Places found</th><th class="n">Median a night</th><th class="n">Like for like</th></tr></thead><tbody>' +
+      W.map(function (w, i) {
+        var like = i === 0 ? "Presidents' Day" :
+          (w.matched ? money(w.matchedThis) + " vs " + money(w.matchedPD) + '<div class="dim">' + w.cheaper + " of " + w.matched + " cheaper</div>" : "–");
+        return "<tr><td>Fri " + wkLabel(w.week) + '</td><td class="n">' + w.listings + '</td><td class="n">' + money(w.median) + '</td><td class="n">' + like + "</td></tr>";
+      }).join("") + "</tbody></table>";
+  } else {
+    $("weekends").textContent = "Prices for other weekends have not been collected yet.";
+  }
+  render();
+})();
+</script>
+</body>
+</html>
